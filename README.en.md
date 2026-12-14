@@ -43,13 +43,13 @@ All 10 targets require matching **LumenFX `>= 0.4.7`** (plus Fabric API on Fabri
 
 | Minecraft | Loaders | Minimum Versions | Java | Optional Entity PBR Shaders |
 | :---: | :---: | :--- | :---: | :--- |
-| `26.3` | NeoForge / Fabric | NeoForge `>= 26.3.0.64-beta` · Fabric API `>= 0.167.0` | 25 | Iris `1.11.x` + compatible shader pack |
+| `26.3` | NeoForge / Fabric | NeoForge `>= 26.3.0.64-beta` · Fabric API `>= 0.167.0` | 25 | Iris `1.12+` (Vulkan & OpenGL) + compatible shader pack |
 | `26.2` | NeoForge / Fabric | NeoForge `>= 26.2.0.88` · Fabric API `>= 0.161.0` | 25 | Iris + compatible shader pack |
 | `26.1.2` | NeoForge / Fabric | NeoForge `>= 26.1.2` · Fabric API `>= 0.155.3` | 25 | Iris + compatible shader pack |
 | `1.21.1` | NeoForge / Fabric | NeoForge `>= 21.1` · Fabric API `>= 0.116.15` | 21 | Iris + compatible shader pack |
 | `1.20.1` | Forge / Fabric | Forge `>= 47` · Fabric API `>= 0.92.11` | 17 | Oculus (Forge) / Iris (Fabric) + compatible shader pack |
 
-> On Minecraft `26.3`, entity-material shaders target Iris `1.11.x` (OpenGL); Iris `1.12.3`'s Vulkan backend is not yet supported. Near-field rain and building runoff work normally in vanilla rendering.
+> On Minecraft `26.3`, pairing with updated LumenFX supports Iris `1.12+` on both Vulkan and OpenGL; near-field rain and building runoff also work normally without shaders.
 
 ---
 

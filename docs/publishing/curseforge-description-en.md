@@ -48,7 +48,7 @@ Client-only commands, saved automatically to `config/luoyu/client.json`:
 ## Requirements & Supported Versions (`0.1.0`)
 
 - **Required:** **[LumenFX](https://github.com/kltyton/LumenFX) `>= 0.4.7`** for the same Minecraft version and loader (+ **Fabric API** on Fabric).
-- **Minecraft 26.3 Shader Note:** Entity-material shader hooks target Iris `1.11.x` (OpenGL); Iris `1.12.3`'s Vulkan backend is not yet supported. Near-field rain and building runoff work normally in vanilla rendering.
+- **Minecraft 26.3 Shaders:** Pairs with updated LumenFX to support Iris `1.12+` on both Vulkan and OpenGL; near-field rain and building runoff also work normally without shaders.
 
 | Minecraft | Loaders | Side |
 | :---: | :---: | :---: |

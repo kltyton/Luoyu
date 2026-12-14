@@ -43,13 +43,13 @@
 
 | Minecraft | 加载器 | 最低要求 | Java | 可选实体 PBR 光影栈 |
 | :---: | :---: | :--- | :---: | :--- |
-| `26.3` | NeoForge / Fabric | NeoForge `>= 26.3.0.64-beta` · Fabric API `>= 0.167.0` | 25 | Iris `1.11.x` + 兼容光影 |
+| `26.3` | NeoForge / Fabric | NeoForge `>= 26.3.0.64-beta` · Fabric API `>= 0.167.0` | 25 | Iris `1.12+`（Vulkan / OpenGL 双后端）+ 兼容光影 |
 | `26.2` | NeoForge / Fabric | NeoForge `>= 26.2.0.88` · Fabric API `>= 0.161.0` | 25 | Iris + 兼容光影 |
 | `26.1.2` | NeoForge / Fabric | NeoForge `>= 26.1.2` · Fabric API `>= 0.155.3` | 25 | Iris + 兼容光影 |
 | `1.21.1` | NeoForge / Fabric | NeoForge `>= 21.1` · Fabric API `>= 0.116.15` | 21 | Iris + 兼容光影 |
 | `1.20.1` | Forge / Fabric | Forge `>= 47` · Fabric API `>= 0.92.11` | 17 | Oculus（Forge）/ Iris（Fabric）+ 兼容光影 |
 
-> `26.3` 的实体光影适配基于 Iris `1.11.x` OpenGL 路径，尚未适配 Iris `1.12.3` 的 Vulkan 后端；原版渲染下的近景雨和建筑水效不受影响。
+> `26.3` 配套新版 LumenFX 已支持 Iris `1.12+` 的 Vulkan 与 OpenGL 双后端；不开光影时近景雨和建筑水效同样正常生效。
 
 ---
 
