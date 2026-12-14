@@ -1,0 +1,15 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version "${moddev_version}"
+    id 'me.modmuss50.mod-publish-plugin' version "${publish_plugin_version}"
+}
+apply from: file('../../gradle/target-conventions/forge.gradle')
+
+// Move only the two vanilla rain overrides. The particle atlas still uses the mod namespace.
+['processResources', 'jar'].each { taskName ->
+    tasks.named(taskName) {
+        filesMatching(['assets/minecraft/particles/rain.json', 'assets/minecraft/textures/environment/rain.png*']) {
+            path = 'builtin/weather/' + path
+        }
+    }
+}

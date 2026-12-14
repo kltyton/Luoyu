@@ -1,0 +1,100 @@
+name: Build targets
+on:
+  push:
+    paths:
+      - 'common/**'
+      - 'targets/**'
+      - 'buildSrc/**'
+      - 'integrations/shared/**'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - '.github/workflows/verify-common.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: targets-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+      has_targets: ${{ steps.targets.outputs.has_targets }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - id: targets
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$EVENT_NAME" != "workflow_dispatch" && "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            TEMPLE_CHANGED_FILES="$(git diff --name-only --no-renames "$BASE_SHA" "$HEAD_SHA")"
+            export TEMPLE_CHANGED_FILES
+          fi
+          sh gradlew writeCiMatrix --console=plain
+  build:
+    needs: discover
+    if: needs.discover.outputs.has_targets == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.matrix).include }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            ${{ matrix.java }}
+            ${{ matrix.gradle_java }}
+            21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and inspect production target
+        shell: bash
+        run: |
+          suffix="${{ matrix.target }}"
+          suffix=${suffix//-/_}
+          suffix=${suffix//./_}
+          sh gradlew "build_$suffix" "verify_$suffix" --console=plain -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}-${{ matrix.os }}
+          path: targets/${{ matrix.target }}/build/libs/*.jar
+          if-no-files-found: error
+  verify:
+    needs: [discover, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check build matrix outcome
+        shell: bash
+        env:
+          DISCOVER_RESULT: ${{ needs.discover.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          HAS_TARGETS: ${{ needs.discover.outputs.has_targets }}
+        run: |
+          if [[ "$DISCOVER_RESULT" != "success" ]]; then
+            echo "Target discovery failed: $DISCOVER_RESULT" >&2
+            exit 1
+          fi
+          expected=$([[ "$HAS_TARGETS" == "true" ]] && echo "success" || echo "skipped")
+          if [[ "$BUILD_RESULT" != "$expected" ]]; then
+            echo "Expected build job result '$expected' (has_targets=$HAS_TARGETS), got '$BUILD_RESULT'" >&2
+            exit 1
+          fi

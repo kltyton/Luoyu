@@ -1,0 +1,7 @@
+{
+  "luoyu.settings": "落雨 · %s · 实体浸湿 %s · 建筑与近景雨滴 %s",
+  "luoyu.quality.performance": "性能",
+  "luoyu.quality.balanced": "均衡",
+  "luoyu.quality.fine": "精细",
+  "luoyu.save_failed": "落雨无法保存设置。请检查 config/luoyu/client.json 和游戏日志。"
+}

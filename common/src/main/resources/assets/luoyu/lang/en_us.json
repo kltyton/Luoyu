@@ -1,0 +1,7 @@
+{
+  "luoyu.settings": "Luoyu · %s · Entity wetness %s · Blocks and nearby rain %s",
+  "luoyu.quality.performance": "Performance",
+  "luoyu.quality.balanced": "Balanced",
+  "luoyu.quality.fine": "Fine",
+  "luoyu.save_failed": "Could not save Luoyu settings. Check config/luoyu/client.json and the game log."
+}

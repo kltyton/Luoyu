@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "${fml_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+displayTest="IGNORE_ALL_VERSION"
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+logoFile = "assets/luoyu/icon.png"
+authors = "${mod_authors}"
+description = "${mod_description}"
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "lumenfx"
+mandatory = true
+versionRange = "[0.4.7,)"
+ordering = "AFTER"
+side = "CLIENT"
