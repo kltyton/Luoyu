@@ -45,7 +45,7 @@ Client-only commands, saved automatically to `config/luoyu/client.json`:
 
 ---
 
-## Requirements & Supported Versions (`0.1.0`)
+## Requirements & Supported Versions (`0.0.1`)
 
 - **Required:** **[LumenFX](https://github.com/kltyton/LumenFX) `>= 0.4.7`** for the same Minecraft version and loader (+ **Fabric API** on Fabric).
 - **Minecraft 26.3 Shaders:** Pairs with updated LumenFX to support Iris `1.12+` on both Vulkan and OpenGL; near-field rain and building runoff also work normally without shaders.

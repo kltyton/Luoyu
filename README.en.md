@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> | <strong>English</strong> | <a href="docs/publishing/releases/0.1.0.md">0.1.0 Release Notes</a> | <a href="docs/wiki/Home.en.md">Docs</a> | <a href="https://github.com/kltyton/LumenFX">LumenFX Library</a>
+  <a href="README.md">简体中文</a> | <strong>English</strong> | <a href="docs/publishing/releases/0.0.1.md">0.0.1 Release Notes</a> | <a href="docs/wiki/Home.en.md">Docs</a> | <a href="https://github.com/kltyton/LumenFX">LumenFX Library</a>
 </p>
 
 ---
@@ -37,7 +37,7 @@ Luoyu is a client-only rain mod built on [LumenFX](https://github.com/kltyton/Lu
 
 ---
 
-## Supported Versions (`0.1.0`)
+## Supported Versions (`0.0.1`)
 
 All 10 targets require matching **LumenFX `>= 0.4.7`** (plus Fabric API on Fabric):
 

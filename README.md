@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> | <a href="README.en.md">English</a> | <a href="docs/publishing/releases/0.1.0.md">0.1.0 更新日志</a> | <a href="docs/wiki/Home.zh-CN.md">项目文档</a> | <a href="https://github.com/kltyton/LumenFX">前置运行库 LumenFX</a>
+  <strong>简体中文</strong> | <a href="README.en.md">English</a> | <a href="docs/publishing/releases/0.0.1.md">0.0.1 更新日志</a> | <a href="docs/wiki/Home.zh-CN.md">项目文档</a> | <a href="https://github.com/kltyton/LumenFX">前置运行库 LumenFX</a>
 </p>
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 支持版本（`0.1.0`）
+## 支持版本（`0.0.1`）
 
 10 个目标均需要同版本、同加载器的 **LumenFX `>= 0.4.7`**（Fabric 另需同版本 Fabric API）：
 

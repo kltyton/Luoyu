@@ -7,7 +7,7 @@
 ## Documentation Index
 
 - **[Overview, Installation & Commands](../../README.en.md)** — Features, prerequisites, `/luoyu` commands, quality presets, and `LuoyuWaterApi`.
-- **[0.1.0 Release Notes](../publishing/releases/0.1.0.md)** — Initial release details and version compatibility notes.
+- **[0.0.1 Release Notes](../publishing/releases/0.0.1.md)** — Initial release details and version compatibility notes.
 - **[CurseForge Description (EN)](../publishing/curseforge-description-en.md)** / **[MCMod Description (ZH)](../publishing/mcmod-description-zh.md)** — Store descriptions.
 - **[Promo Video Storyboard & 1080p Covers](../publishing/video/storyboard-and-publishing.md)** — Standalone Luoyu video storyboard, Bilibili/YouTube copy, credits, and 2 covers.
 - **[Architecture](../dev/architecture.md)** & **[Source Layout](../dev/source-layout.en.md)** — Multi-target build and module layout.
