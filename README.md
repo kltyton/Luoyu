@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> | <a href="README.en.md">English</a> | <a href="docs/publishing/releases/0.0.1.md">0.0.1 更新日志</a> | <a href="docs/wiki/Home.zh-CN.md">项目文档</a> | <a href="https://github.com/kltyton/LumenFX">前置运行库 LumenFX</a>
+  <strong>简体中文</strong> | <a href="README.en.md">English</a> | <a href="docs/publishing/releases/0.0.2.md">0.0.2 更新日志</a> | <a href="docs/wiki/Home.zh-CN.md">项目文档</a> | <a href="https://github.com/kltyton/LumenFX">前置运行库 LumenFX</a>
 </p>
 
 ---
@@ -18,7 +18,7 @@
 
 落雨基于 [LumenFX](https://github.com/kltyton/LumenFX) 制作，纯客户端运行，单人和多人服都不用在服务端安装。
 
-- **安装即生效**：将同版本、同加载器的 **落雨** 和 **LumenFX（`>= 0.4.7`）** 放入 `mods/`（Fabric 另需 Fabric API），默认 `balanced` 画质直接生效。
+- **安装即生效**：将同版本、同加载器的 **落雨** 和 **LumenFX（Minecraft 26.3 需 `≥ 0.4.8.2`，其他版本需 `≥ 0.4.7`）** 放入 `mods/`（Fabric 另需 Fabric API），默认 `balanced` 画质直接生效。
 - **原版与光影分工**：
   - 建筑水效、屋檐滴水、玻璃留雨、飞溅与水面涟漪**原版渲染和光影都能看**。
   - 实体淋雨反光、涉水水位线、烤火/晴天风干与衣角滴落，需要 **Iris（Forge `1.20.1` 用 Oculus）+ 支持实体材质的光影**（如 iterationRP、Photon、Complementary Reimagined、BSL）。
@@ -37,9 +37,9 @@
 
 ---
 
-## 支持版本（`0.0.1`）
+## 支持版本（`0.0.2`）
 
-10 个目标均需要同版本、同加载器的 **LumenFX `>= 0.4.7`**（Fabric 另需同版本 Fabric API）：
+10 个目标均需要同版本、同加载器的 **LumenFX**。Minecraft 26.3 需 `≥ 0.4.8.2`，其余版本需 `≥ 0.4.7`（Fabric 另需同版本 Fabric API）：
 
 | Minecraft | 加载器 | 最低要求 | Java | 可选实体 PBR 光影栈 |
 | :---: | :---: | :--- | :---: | :--- |
@@ -97,7 +97,7 @@ LuoyuWaterApi.emitDrop(origin, velocity, 0.006f);
 .\targets\neoforge-26.2\gradlew.bat --project-dir targets/neoforge-26.2 verifyDistribution
 
 # 指定 LumenFX JAR 构建 Fabric 1.21.1
-.\targets\fabric-1.21.1\gradlew.bat --project-dir targets/fabric-1.21.1 -PlumenfxJar="G:\path\to\lumenfx-fabric-1.21.1-0.4.7.jar" verifyDistribution
+.\targets\fabric-1.21.1\gradlew.bat --project-dir targets/fabric-1.21.1 -PlumenfxJar="G:\path\to\lumenfx-fabric-1.21.1-0.4.8.2.jar" verifyDistribution
 ```
 
 工程结构与发布说明见 [architecture.md](docs/dev/architecture.md) 和 [PUBLISHING.md](docs/PUBLISHING.md)。

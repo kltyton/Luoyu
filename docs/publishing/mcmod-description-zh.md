@@ -7,7 +7,7 @@
 
 # 落雨（Luoyu）
 
-基于 [LumenFX](https://github.com/kltyton/LumenFX) 的 Minecraft 纯客户端雨景模组。支持 **1.20.1（Forge / Fabric）** 和 **1.21.1、26.1.2、26.2、26.3（NeoForge / Fabric）** 共 10 个目标，不用装服务端，把同版本、同加载器的 **落雨** 和 **LumenFX（`>= 0.4.7`）** 一起放进 `mods/` 就能直接生效（Fabric 另需 Fabric API）。
+基于 [LumenFX](https://github.com/kltyton/LumenFX) 的 Minecraft 纯客户端雨景模组。支持 **1.20.1（Forge / Fabric）** 和 **1.21.1、26.1.2、26.2、26.3（NeoForge / Fabric）** 共 10 个目标，不用装服务端，把同版本、同加载器的 **落雨** 和 **LumenFX（Minecraft 26.3 需 `≥ 0.4.8.2`，其他版本需 `≥ 0.4.7`）** 一起放进 `mods/` 就能直接生效（Fabric 另需 Fabric API）。
 
 ---
 
@@ -44,7 +44,7 @@
 
 ## 前置与支持版本
 
-- **必装**：同版本、同加载器的 **LumenFX `>= 0.4.7`**（Fabric 另需同版本 **Fabric API**）。
+- **必装**：同版本、同加载器的 **LumenFX Minecraft 26.3 需 `≥ 0.4.8.2`，其他版本需 `≥ 0.4.7`**（Fabric 另需同版本 **Fabric API**）。
 - **26.3 光影支持**：搭配新版 LumenFX 已支持 Iris `1.12+`（Vulkan / OpenGL 双后端）；不开光影时近景雨和建筑水效同样正常可用。
 
 | Minecraft | 加载器 | 服务端 |

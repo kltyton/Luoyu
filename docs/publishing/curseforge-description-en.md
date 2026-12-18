@@ -9,7 +9,7 @@ Client-side rain mod for MC 1.20.1–26.3 built on LumenFX: swept near-field rai
 
 A client-side rain, eave drip, and surface wetness mod for Minecraft `1.20.1`–`26.3`, built on [LumenFX](https://github.com/kltyton/LumenFX).
 
-**Client-only.** Drop matching Minecraft-version and loader JARs of **Luoyu** and **LumenFX (`>= 0.4.7`)** into `mods/` (plus Fabric API on Fabric). Starts automatically at `balanced` quality with no setup required.
+**Client-only.** Drop matching Minecraft-version and loader JARs of **Luoyu** and **LumenFX (`≥ 0.4.8.2` on Minecraft 26.3, `≥ 0.4.7` on earlier versions)** into `mods/` (plus Fabric API on Fabric). Starts automatically at `balanced` quality with no setup required.
 
 ---
 
@@ -45,9 +45,9 @@ Client-only commands, saved automatically to `config/luoyu/client.json`:
 
 ---
 
-## Requirements & Supported Versions (`0.0.1`)
+## Requirements & Supported Versions (`0.0.2`)
 
-- **Required:** **[LumenFX](https://github.com/kltyton/LumenFX) `>= 0.4.7`** for the same Minecraft version and loader (+ **Fabric API** on Fabric).
+- **Required:** **[LumenFX](https://github.com/kltyton/LumenFX) `≥ 0.4.8.2` on Minecraft 26.3, `≥ 0.4.7` on earlier versions** for the same Minecraft version and loader (+ **Fabric API** on Fabric).
 - **Minecraft 26.3 Shaders:** Pairs with updated LumenFX to support Iris `1.12+` on both Vulkan and OpenGL; near-field rain and building runoff also work normally without shaders.
 
 | Minecraft | Loaders | Side |

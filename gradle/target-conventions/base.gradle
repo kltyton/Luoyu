@@ -92,7 +92,7 @@ dependencies {
 // supply the matching released library with -PlumenfxJar=/path/to/lumenfx.jar.
 def localLibrary = fileTree(dir: file('libs'), include: ['lumenfx-*.jar'], exclude: ['*-sources.jar', '*-javadoc.jar'])
 def lumenfxJar = providers.gradleProperty('lumenfxJar').map { file(it) }.getOrElse(
-        localLibrary.isEmpty() ? new File(templeRoot, "../LumenFX/targets/${loader}-${minecraft_version}/build/libs/lumenfx-${loader}-${minecraft_version}-0.4.7.jar") : localLibrary.singleFile)
+        localLibrary.isEmpty() ? new File(templeRoot, "../LumenFX/targets/${loader}-${minecraft_version}/build/libs/lumenfx-${loader}-${minecraft_version}-0.4.8.2.jar") : localLibrary.singleFile)
 if (lumenfxJar.isFile()) {
     dependencies.add(loader == 'fabric' && (java_version as int) < 25 ? 'modImplementation' : 'implementation',
             files(lumenfxJar))

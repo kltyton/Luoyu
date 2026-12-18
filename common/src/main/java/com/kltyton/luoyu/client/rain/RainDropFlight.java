@@ -110,10 +110,8 @@ final class RainDropFlight {
     void beginTick(ClientLevel level, Entity context, int splashCount, Vec3 eye) {
         spray.beginTick(splashCount);
         attached.clear();
-        var it = falling.iterator();
-        while (it.hasNext()) {
-            if (!it.next().advance(level, context, spray, this, eye)) it.remove();
-        }
+        // ArrayList compacts each survivor once, preserving collision and splash order.
+        falling.removeIf(drop -> !drop.advance(level, context, spray, this, eye));
     }
 
     /** Emit only in rain-exposed columns and reserve capacity for slower roof drops. */

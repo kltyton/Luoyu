@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> | <strong>English</strong> | <a href="docs/publishing/releases/0.0.1.md">0.0.1 Release Notes</a> | <a href="docs/wiki/Home.en.md">Docs</a> | <a href="https://github.com/kltyton/LumenFX">LumenFX Library</a>
+  <a href="README.md">简体中文</a> | <strong>English</strong> | <a href="docs/publishing/releases/0.0.2.md">0.0.2 Release Notes</a> | <a href="docs/wiki/Home.en.md">Docs</a> | <a href="https://github.com/kltyton/LumenFX">LumenFX Library</a>
 </p>
 
 ---
@@ -18,7 +18,7 @@
 
 Luoyu is a client-only rain mod built on [LumenFX](https://github.com/kltyton/LumenFX). No server install is needed—it works in both singleplayer and multiplayer.
 
-- **Drop-In:** Place matching **Luoyu** and **LumenFX (`>= 0.4.7`)** JARs in `mods/` (plus Fabric API on Fabric). Starts at `balanced` quality automatically.
+- **Drop-In:** Place matching **Luoyu** and **LumenFX (`≥ 0.4.8.2` on Minecraft 26.3, `≥ 0.4.7` on earlier versions)** JARs in `mods/` (plus Fabric API on Fabric). Starts at `balanced` quality automatically.
 - **Vanilla & Shader Support:**
   - Near-field rain, wall beads, eave drips, window glazing, splashes, and water ripples work in both **vanilla rendering and shader packs**.
   - Entity wetness, wading waterlines, heat/biome drying, and garment drips activate with **Iris (or Oculus on Forge `1.20.1`)** and an entity-material shader pack (iterationRP, Photon, Complementary Reimagined, BSL).
@@ -37,9 +37,9 @@ Luoyu is a client-only rain mod built on [LumenFX](https://github.com/kltyton/Lu
 
 ---
 
-## Supported Versions (`0.0.1`)
+## Supported Versions (`0.0.2`)
 
-All 10 targets require matching **LumenFX `>= 0.4.7`** (plus Fabric API on Fabric):
+All 10 targets require matching **LumenFX `≥ 0.4.8.2` on Minecraft 26.3, `≥ 0.4.7` on earlier versions** (plus Fabric API on Fabric):
 
 | Minecraft | Loaders | Minimum Versions | Java | Optional Entity PBR Shaders |
 | :---: | :---: | :--- | :---: | :--- |
@@ -97,7 +97,7 @@ Build the matching target in an adjacent `LumenFX` checkout first, pass `-Plumen
 .\targets\neoforge-26.2\gradlew.bat --project-dir targets/neoforge-26.2 verifyDistribution
 
 # Build Fabric 1.21.1 with an explicit LumenFX JAR
-.\targets\fabric-1.21.1\gradlew.bat --project-dir targets/fabric-1.21.1 -PlumenfxJar="G:\path\to\lumenfx-fabric-1.21.1-0.4.7.jar" verifyDistribution
+.\targets\fabric-1.21.1\gradlew.bat --project-dir targets/fabric-1.21.1 -PlumenfxJar="G:\path\to\lumenfx-fabric-1.21.1-0.4.8.2.jar" verifyDistribution
 ```
 
 See [architecture.md](docs/dev/architecture.md) and [PUBLISHING.md](docs/PUBLISHING.md) for layout and release details.

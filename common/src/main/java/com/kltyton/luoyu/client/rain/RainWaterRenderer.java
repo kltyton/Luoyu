@@ -42,6 +42,7 @@ public final class RainWaterRenderer implements AutoCloseable {
     private BlockPos center = BlockPos.ZERO;
     private long uploaded = -1;
     private int instanceCount;
+    private int airStart, airCount, airLayers;
     private @Nullable LumenGpuBuffer vertices;
 
     public void draw(WorldRenderContext context) {
@@ -71,6 +72,9 @@ public final class RainWaterRenderer implements AutoCloseable {
             film.write(batch);
             if (canopied) MovingCanopies.write(batch);
             if (runoff.instanceCapacity(level) > 0) runoff.drops.emit(batch);
+            airStart = staging.position() / FORMAT.getVertexSize();
+            airCount = radius > 0 ? rain.air.capacity() : 0;
+            airLayers = rain.air.layers();
             if (radius > 0) {
                 rain.air.emit(batch);
                 rain.drops.emit(batch);
@@ -127,7 +131,15 @@ public final class RainWaterRenderer implements AutoCloseable {
             pass.bindTexture(DEPTH, depth, LumenGpu.getSamplerCache().getClampToEdge(LumenFilterMode.NEAREST));
             pass.bindTexture(COLOR, refracted, LumenGpu.getSamplerCache().getClampToEdge(LumenFilterMode.LINEAR));
             pass.setVertexBuffer(0, vertices.slice());
-            pass.draw(6, instanceCount, 0, 0);
+            // Keep the original translucent order: film and runoff, air, then collision drops.
+            if (airCount == 0 || airLayers == 1) {
+                pass.draw(6, instanceCount, 0, 0);
+            } else {
+                if (airStart > 0) pass.draw(6, airStart, 0, 0);
+                pass.draw(6 * airLayers, airCount, 0, airStart);
+                int afterAir = airStart + airCount;
+                if (afterAir < instanceCount) pass.draw(6, instanceCount - afterAir, 0, afterAir);
+            }
         }
     }
 

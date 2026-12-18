@@ -72,21 +72,14 @@ final class RainAirColumns {
         return value ^ (value >>> 16);
     }
 
-    int capacity() { return count * layers; }
+    int capacity() { return count; }
+
+    int layers() { return layers; }
 
     void emit(RainDropBatch batch) {
         for (int i = 0; i < count; ++i) {
-            for (int j = 0; j < layers; ++j) {
-                int seed = mix(seeds[i] + (j+1)*0x1B873593);
-                float onset = j + (seed & 1023) / 1164f;
-                if (strength <= onset) continue;
-                float phase = (seed >>> 10 & 2047) / 2048f;
-                float size = (seed >>> 21) / 2048f;
-                float speed = 6.3f + size * 3.4f;
-                batch.put(bases[i], 0.0023f + 0.0021f * size, speed, 5, strength, 16,
-                        phase, onset, (mix(seed) >>> 8) / 16777216f);
-            }
+            // Two exactly representable halves preserve all seed bits on float-only vertex bindings.
+            batch.put(bases[i], seeds[i] & 65535, seeds[i] >>> 16, 5, strength, 16, 0, 0, 0);
         }
     }
 }
-

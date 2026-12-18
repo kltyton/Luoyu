@@ -1,5 +1,6 @@
 package com.kltyton.luoyu.client.rain;
 
+import com.kltyton.lumenfx.client.concurrent.VfxFrameExecutor;
 import com.kltyton.luoyu.client.wetness.EntityWetnessPhysics;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,6 +24,8 @@ public final class RainContactFilm {
     private final ArrayList<RainSurfaceDrop> contacts = new ArrayList<>();
     private final ArrayList<Trace> trails = new ArrayList<>();
     private final int[] heads = new int[8192];
+    private final int[] matches = new int[MAX_CONTACTS];
+    private final VfxFrameExecutor.RangeTask search = this::findCandidates;
     private long revision;
     private ClientLevel world;
     private boolean blocks;
@@ -79,12 +82,36 @@ public final class RainContactFilm {
             RainSurfaceDrop c = contacts.get(i);
             if (c.volume <= 0) continue;
             Vec3 p = c.point;
-            findNeighbour(c, p);
             int h = cell(p.x, p.y, p.z);
             c.next = heads[h];
             heads[h] = i;
         }
+        // Workers read the completed index and tick-start positions only. The owner resolves
+        // contested neighbours in the same insertion order as the incremental search.
+        int count = contacts.size();
+        var workers = VfxFrameExecutor.INSTANCE;
+        int partitions = Math.min(workers.maximumWorkers(), Math.max(1, count / 512));
+        workers.executeRanges(0, count, partitions, search);
+        for (int i = 0; i < count; ++i) {
+            int j = matches[i];
+            if (j < 0) continue;
+            RainSurfaceDrop c = contacts.get(i);
+            if (contacts.get(j).paired) {
+                j = findNeighbour(c, i);
+                if (j < 0) continue;
+            }
+            RainSurfaceDrop b = contacts.get(j);
+            if (c.volume >= b.volume) c.join(b);
+            else b.join(c);
+        }
         for (int i = 0; i < contacts.size(); ++i) contacts.get(i).advance(level, this);
+    }
+
+    private void findCandidates(int partition, int from, int to) {
+        for (int i = from; i < to; i++) {
+            RainSurfaceDrop c = contacts.get(i);
+            matches[i] = c.volume > 0 ? findNeighbour(c, i) : -1;
+        }
     }
 
     private static <T> void remove(ArrayList<T> list, int i) {
@@ -100,28 +127,28 @@ public final class RainContactFilm {
         return hash(Mth.floor(x * 4), Mth.floor(y * 4), Mth.floor(z * 4));
     }
 
-    private void findNeighbour(RainSurfaceDrop c, Vec3 p) {
+    private int findNeighbour(RainSurfaceDrop c, int index) {
+        Vec3 p = c.before;
         double extent = c.width + 0.08;
         int x1 = Mth.floor((p.x + extent) * 4), y1 = Mth.floor((p.y + extent) * 4);
         int z1 = Mth.floor((p.z + extent) * 4);
         for (int x = Mth.floor((p.x - extent) * 4); x <= x1; x++) {
             for (int y = Mth.floor((p.y - extent) * 4); y <= y1; y++) {
                 for (int z = Mth.floor((p.z - extent) * 4); z <= z1; z++) {
-                    for (int j = heads[hash(x, y, z)]; j >= 0; ) {
+                    for (int j = heads[hash(x, y, z)]; j >= 0; j = contacts.get(j).next) {
+                        if (j >= index) continue;
                         var b = contacts.get(j);
-                        j = b.next;
                         if (b.owner != c.owner || b.paired || c.side != b.side || c.hanging != b.hanging || b.volume <= 0) continue;
                         double reach = c.width + b.width;
                         if (p.distanceToSqr(b.point) > reach * reach) continue;
                         if (Math.abs(RainSupport.coord(p, c.side) - RainSupport.coord(b.point, c.side)) > 0.0002) continue;
                         if (c.hanging && Math.abs(p.y - b.point.y) > 0.0002) continue;
-                        if (c.volume >= b.volume) c.join(b);
-                        else b.join(c);
-                        return;
+                        return j;
                     }
                 }
             }
         }
+        return -1;
     }
 
     void deposit(RainDropFlight source, ClientLevel level, BlockPos block, Direction face, Vec3 point,

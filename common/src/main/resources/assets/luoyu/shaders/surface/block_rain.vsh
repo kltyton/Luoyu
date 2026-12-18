@@ -120,8 +120,17 @@ void jet(float t, float dt) {
     rainAxis = axis;
 }
 
+// Same unsigned wraparound as the world-column seed mixer on the client.
+uint rainMix(uint value) {
+    value ^= value >> 16u;
+    value *= 0x7FEB352Du;
+    value ^= value >> 15u;
+    value *= 0x846CA68Bu;
+    return value ^ (value >> 16u);
+}
+
 void main() {
-    rainDropUv = corners[gl_VertexID] * 2.0 - 1.0;
+    rainDropUv = corners[gl_VertexID % 6] * 2.0 - 1.0;
     int kind = int(RainSurface.x + 0.5);
     rainSide = kind;
     rainResponse = RainSurface.y;
@@ -136,20 +145,33 @@ void main() {
     if (kind == 5) {
         // Stable world-column phases. Each new fall gets a new sub-cell origin,
         // but an in-flight streak keeps its direction and cannot cross a wall.
-        float fall = RainClock.y * (RainExtent.y / RainSurface.z) + RainMotion.x;
+        uint layer = uint(gl_VertexID / 6);
+        uint column = uint(RainExtent.x) | (uint(RainExtent.y) << 16u);
+        uint bits = rainMix(column + (layer + 1u) * 0x1B873593u);
+        float onset = float(layer) + float(bits & 1023u) / 1164.0;
+        if (RainSurface.y <= onset) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            return;
+        }
+        float offset = float((bits >> 10u) & 2047u) / 2048.0;
+        float size = float(bits >> 21u) / 2048.0;
+        float variation = float(rainMix(bits) >> 8u) / 16777216.0;
+        float speed = 6.3 + size * 3.4;
+        float radius = 0.0023 + 0.0021 * size;
+        float fall = RainClock.y * (speed / RainSurface.z) + offset;
         float phase = fract(fall);
         float passId = mod(floor(fall), 2048.0);
-        vec2 seed = vec2(RainMotion.z * 249.87, passId);
+        vec2 seed = vec2(variation * 249.87, passId);
         vec2 jitter = fract(sin(vec2(dot(seed, vec2(7.37, 2.18)),
                                     dot(seed, vec2(4.81, 5.42)))) * 4131.97);
-        vec2 wind = vec2(0.12, -0.056) + 0.077*sin(vec2(0.82,1.17)*RainClock.y + RainMotion.x);
+        vec2 wind = vec2(0.12, -0.056) + 0.077*sin(vec2(0.82,1.17)*RainClock.y + offset);
         rainPoint.xz += (jitter - 0.5)*0.76 + (phase - 0.5)*wind;
         rainPoint.y += RainSurface.z * (1.0-phase);
-        float gate = smoothstep(RainMotion.y, RainMotion.y + 0.12, RainSurface.y);
+        float gate = smoothstep(onset, onset + 0.12, RainSurface.y);
         float light = gate * smoothstep(0.0,0.065,phase) * (1.0-smoothstep(0.976,1.0,phase));
         rainSide = 9;
-        billboard(vec3(wind.x,-RainSurface.z,wind.y), RainExtent.x,
-                  12.0 + 14.0 * RainMotion.z, light * (0.78+0.21*jitter.x));
+        billboard(vec3(wind.x,-RainSurface.z,wind.y), radius,
+                  12.0 + 14.0 * variation, light * (0.78+0.21*jitter.x));
     } else if (kind == 19) {
         jet(t, dt);
     } else if (kind == 8) {
