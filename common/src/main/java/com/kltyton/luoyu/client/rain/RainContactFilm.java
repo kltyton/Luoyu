@@ -28,7 +28,8 @@ public final class RainContactFilm {
     private final VfxFrameExecutor.RangeTask search = this::findCandidates;
     private long revision;
     private ClientLevel world;
-    private boolean blocks;
+    private boolean eaveDrips;
+    private boolean glassBeads;
     private boolean entities;
 
     public void clear() {
@@ -50,28 +51,30 @@ public final class RainContactFilm {
 
     int size(ClientLevel level) { return level == world ? contacts.size() + trails.size() : 0; }
 
-    private boolean active(RainDropFlight source) {
-        return source == BlockRainRegion.INSTANCE.drops ? blocks : entities;
+    private boolean active(RainDropFlight source, RainSupport support, Direction side) {
+        if (source != BlockRainRegion.INSTANCE.drops) return entities;
+        return support.transparent() && side.getStepY() == 0 ? glassBeads : eaveDrips;
     }
 
-    public void beginTick(ClientLevel level, boolean buildings, boolean garments, Vec3 eye) {
+    public void beginTick(ClientLevel level, boolean eaveDrips, boolean glassBeads, boolean garments, Vec3 eye) {
         if (level != world) {
             clear();
             world = level;
         }
-        blocks = buildings;
+        this.eaveDrips = eaveDrips;
+        this.glassBeads = glassBeads;
         entities = garments;
         revision++;
         if (trails.isEmpty() && contacts.isEmpty()) return;
         for (int i = trails.size() - 1; i >= 0; --i) {
             Trace trail = trails.get(i);
-            if (!active(trail.owner) || (trail.life -= DT) <= 0 || !trail.support.matches(level)
+            if (!active(trail.owner, trail.support, trail.side) || (trail.life -= DT) <= 0 || !trail.support.matches(level)
                     || trail.end.distanceToSqr(eye) > 324) remove(trails, i);
         }
         if (contacts.isEmpty()) return;
         for (int i = contacts.size() - 1; i >= 0; --i) {
             var c = contacts.get(i);
-            if (!active(c.owner) || c.volume <= 0 || c.point.distanceToSqr(eye) > 324 || !c.support.matches(level)) {
+            if (!active(c.owner, c.support, c.side) || c.volume <= 0 || c.point.distanceToSqr(eye) > 324 || !c.support.matches(level)) {
                 remove(contacts, i);
             } else {
                 c.start();
@@ -153,9 +156,9 @@ public final class RainContactFilm {
 
     void deposit(RainDropFlight source, ClientLevel level, BlockPos block, Direction face, Vec3 point,
                  float radius, float speed, float delay, boolean precipitation) {
-        if (level != world || !active(source) || face == Direction.DOWN || contacts.size() >= MAX_CONTACTS) return;
+        if (level != world || face == Direction.DOWN || contacts.size() >= MAX_CONTACTS) return;
         RainSupport support = RainSupport.at(level, block, point, face);
-        if (support == null) return;
+        if (support == null || !active(source, support, face)) return;
         // A wind sample may aim near a pane corner. Only the face actually hit
         // can receive rain. Keep independent sources (e.g. dripping plumbing) valid indoors.
         if (precipitation && support.transparent() && face.getStepY() == 0 && !support.facesRain(level, face)) return;

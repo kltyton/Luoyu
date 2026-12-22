@@ -1,7 +1,18 @@
 {
-  "luoyu.settings": "Luoyu · %s · Entity wetness %s · Blocks and nearby rain %s",
+  "luoyu.settings": "Luoyu · %s · Entities %s · Blocks %s",
   "luoyu.quality.performance": "Performance",
   "luoyu.quality.balanced": "Balanced",
   "luoyu.quality.fine": "Fine",
-  "luoyu.save_failed": "Could not save Luoyu settings. Check config/luoyu/client.json and the game log."
+  "luoyu.save_failed": "Could not save Luoyu settings. Check config/luoyu/client.json and the game log.",
+  "luoyu.config.title": "Luoyu",
+  "luoyu.config.quality": "Quality",
+  "luoyu.config.entity_wetness": "Entity Wetness",
+  "luoyu.config.entity_runoff": "Entity Runoff",
+  "luoyu.config.eave_drips": "Eave Drips",
+  "luoyu.config.glass_beads": "Glass Beads",
+  "luoyu.config.nearby_rain": "Nearby Rain",
+  "luoyu.config.splashes": "Splashes",
+  "luoyu.config.water_ripples": "Water Ripples",
+  "luoyu.config.canopies": "Canopies",
+  "pack.luoyu.rain_appearance": "Luoyu: Rain Appearance"
 }

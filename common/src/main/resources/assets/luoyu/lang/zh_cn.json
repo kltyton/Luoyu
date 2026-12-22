@@ -1,7 +1,18 @@
 {
-  "luoyu.settings": "落雨 · %s · 实体浸湿 %s · 建筑与近景雨滴 %s",
+  "luoyu.settings": "落雨 · %s · 实体 %s · 方块 %s",
   "luoyu.quality.performance": "性能",
   "luoyu.quality.balanced": "均衡",
   "luoyu.quality.fine": "精细",
-  "luoyu.save_failed": "落雨无法保存设置。请检查 config/luoyu/client.json 和游戏日志。"
+  "luoyu.save_failed": "落雨无法保存设置。请检查 config/luoyu/client.json 和游戏日志。",
+  "luoyu.config.title": "落雨",
+  "luoyu.config.quality": "画质",
+  "luoyu.config.entity_wetness": "实体浸湿",
+  "luoyu.config.entity_runoff": "实体滴水",
+  "luoyu.config.eave_drips": "屋檐滴水",
+  "luoyu.config.glass_beads": "玻璃雨珠",
+  "luoyu.config.nearby_rain": "近景雨滴",
+  "luoyu.config.splashes": "地面溅水",
+  "luoyu.config.water_ripples": "水面涟漪",
+  "luoyu.config.canopies": "雨伞滴水",
+  "pack.luoyu.rain_appearance": "落雨：原版雨外观覆盖"
 }

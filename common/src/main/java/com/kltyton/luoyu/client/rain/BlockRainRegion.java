@@ -1,6 +1,7 @@
 package com.kltyton.luoyu.client.rain;
 
 import com.kltyton.lumenfx.host.LumenMcCompat;
+import com.kltyton.luoyu.client.config.RainSettings;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -60,8 +61,8 @@ public final class BlockRainRegion {
         collected.clear();
     }
 
-    public void tick(ClientLevel world, float intensity, int scanRadius, float rate, int splashCount) {
-        if (scanRadius == 0 || !world.dimensionType().hasSkyLight()) {
+    public void tick(ClientLevel world, float intensity, int scanRadius, float rate, int splashCount, RainSettings options) {
+        if (scanRadius == 0 || !options.blocks() || !world.dimensionType().hasSkyLight()) {
             if (level != null) clear();
             return;
         }
@@ -72,8 +73,12 @@ public final class BlockRainRegion {
         var camera = Minecraft.getInstance().getCameraEntity();
         if (camera == null) return;
         Vec3 eye = LumenMcCompat.mainCameraPosition();
-        drops.beginTick(world, camera, splashCount, eye);
-        air.update(world, eye, scanRadius, intensity, rate);
+        drops.beginTick(world, camera, splashCount, options.splashes(), options.waterRipples(), eye);
+        if (options.nearbyRain()) {
+            air.update(world, eye, scanRadius, intensity, rate);
+        } else {
+            air.clear();
+        }
         if (radius != scanRadius) {
             radius = scanRadius;
             offsets = orderedOffsets();
@@ -81,26 +86,34 @@ public final class BlockRainRegion {
             nearby = List.of();
         }
         if (intensity <= 0.0f || rate <= 0.0f) return;
-        BlockPos focus = BlockPos.containing(eye.x, eye.y, eye.z);
-        if (scanCenter == null || scanCenter.distSqr(focus) > 12.0 || scanIndex >= offsets.size()) {
-            if (scanCenter == null || scanCenter.distSqr(focus) > 36.0) nearby = List.of();
-            scanCenter = focus;
-            scanIndex = 0;
+        boolean needBlocks = options.eaveDrips() || options.glassBeads() || options.splashes() || options.waterRipples();
+        if (needBlocks) {
+            BlockPos focus = BlockPos.containing(eye.x, eye.y, eye.z);
+            if (scanCenter == null || scanCenter.distSqr(focus) > 12.0 || scanIndex >= offsets.size()) {
+                if (scanCenter == null || scanCenter.distSqr(focus) > 36.0) nearby = List.of();
+                scanCenter = focus;
+                scanIndex = 0;
+                collected.clear();
+            }
+            int end = Math.min(offsets.size(), scanIndex + PROBES_PER_TICK);
+            while (scanIndex < end && collected.size() < MAX_TARGETS) {
+                cursor.setWithOffset(scanCenter, offsets.get(scanIndex++));
+                collect(world, cursor);
+            }
+            if (collected.size() >= MAX_TARGETS) scanIndex = offsets.size();
+            if (scanIndex == offsets.size() || nearby.isEmpty()) {
+                nearby = List.copyOf(collected);
+                windows = options.glassBeads() ? nearby.stream().filter(Target::window).limit(32).toList() : List.of();
+                overhangs = options.eaveDrips() ? nearby.stream().filter(Target::overhang).limit(24).toList() : List.of();
+            }
+        } else {
+            nearby = windows = overhangs = List.of();
             collected.clear();
+            scanCenter = null;
         }
-        int end = Math.min(offsets.size(), scanIndex + PROBES_PER_TICK);
-        while (scanIndex < end && collected.size() < MAX_TARGETS) {
-            cursor.setWithOffset(scanCenter, offsets.get(scanIndex++));
-            collect(world, cursor);
-        }
-        if (collected.size() >= MAX_TARGETS) scanIndex = offsets.size();
-        // Nearest first. Reuse the previous candidates until the refresh is complete.
-        if (scanIndex == offsets.size() || nearby.isEmpty()) {
-            nearby = List.copyOf(collected);
-            windows = nearby.stream().filter(Target::window).limit(32).toList();
-            overhangs = nearby.stream().filter(Target::overhang).limit(24).toList();
-        }
-        drops.rain(world, eye, intensity, rate, nearby, overhangs, windows, radius);
+        drops.rain(world, eye, intensity, rate, nearby, overhangs, windows, radius,
+                options.canopies(), options.eaveDrips(), options.glassBeads(), options.nearbyRain(),
+                options.splashes() || options.waterRipples());
     }
 
     private void collect(ClientLevel world, BlockPos pos) {

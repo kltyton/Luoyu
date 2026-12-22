@@ -71,7 +71,7 @@ public final class EntityRainRunoff {
         source.submersion = state.submersion();
     }
 
-    public void tick(@Nullable ClientLevel world, boolean enabled, int splashCount) {
+    public void tick(@Nullable ClientLevel world, boolean enabled, int splashCount, boolean solidSplashes, boolean waterRipples) {
         if (!enabled || world == null) {
             if (level != null) clear();
             return;
@@ -94,7 +94,7 @@ public final class EntityRainRunoff {
             catchers[targetCount] = source;
             rainTargets[targetCount++] = entity.getBoundingBox();
         }
-        drops.beginTick(world, camera, splashCount, LumenMcCompat.mainCameraPosition());
+        drops.beginTick(world, camera, splashCount, solidSplashes, waterRipples, LumenMcCompat.mainCameraPosition());
         var entries = sources.values().iterator();
         while (entries.hasNext()) {
             Source source = entries.next();

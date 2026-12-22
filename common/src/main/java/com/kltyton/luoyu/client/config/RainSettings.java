@@ -11,9 +11,18 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 
-/** Optional overrides. A fresh installation does not need a config file. */
-public record RainSettings(Quality quality, boolean entities, boolean blocks) {
-    public static final RainSettings DEFAULT = new RainSettings(Quality.BALANCED, true, true);
+public record RainSettings(
+        Quality quality,
+        boolean entityWetness,
+        boolean entityRunoff,
+        boolean eaveDrips,
+        boolean glassBeads,
+        boolean nearbyRain,
+        boolean splashes,
+        boolean waterRipples,
+        boolean canopies) {
+    public static final RainSettings DEFAULT = new RainSettings(
+            Quality.BALANCED, true, true, true, true, true, true, true, true);
 
     public enum Quality {
         PERFORMANCE(7, 52, 2), BALANCED(11, 112, 4), FINE(14, 192, 6);
@@ -31,18 +40,79 @@ public record RainSettings(Quality quality, boolean entities, boolean blocks) {
         public String id() { return name().toLowerCase(Locale.ROOT); }
     }
 
+    public boolean entities() { return entityWetness || entityRunoff; }
+
+    public boolean blocks() {
+        return eaveDrips || glassBeads || nearbyRain || splashes || waterRipples || canopies;
+    }
+
+    public RainSettings withQuality(Quality value) {
+        return new RainSettings(value, entityWetness, entityRunoff, eaveDrips, glassBeads, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withEntities(boolean value) {
+        return new RainSettings(quality, value, value, eaveDrips, glassBeads, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withBlocks(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, value, value, value, value, value, value);
+    }
+
+    public RainSettings withEntityWetness(boolean value) {
+        return new RainSettings(quality, value, entityRunoff, eaveDrips, glassBeads, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withEntityRunoff(boolean value) {
+        return new RainSettings(quality, entityWetness, value, eaveDrips, glassBeads, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withEaveDrips(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, value, glassBeads, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withGlassBeads(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, eaveDrips, value, nearbyRain, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withNearbyRain(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, eaveDrips, glassBeads, value, splashes, waterRipples, canopies);
+    }
+
+    public RainSettings withSplashes(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, eaveDrips, glassBeads, nearbyRain, value, waterRipples, canopies);
+    }
+
+    public RainSettings withWaterRipples(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, eaveDrips, glassBeads, nearbyRain, splashes, value, canopies);
+    }
+
+    public RainSettings withCanopies(boolean value) {
+        return new RainSettings(quality, entityWetness, entityRunoff, eaveDrips, glassBeads, nearbyRain, splashes, waterRipples, value);
+    }
+
     public static RainSettings read(Path file) throws IOException {
         if (Files.notExists(file)) return DEFAULT;
         JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         Quality quality = root.has("quality")
                 ? Quality.valueOf(root.get("quality").getAsString().toUpperCase(Locale.ROOT))
                 : DEFAULT.quality;
-        return new RainSettings(quality, flag(root, "entities"), flag(root, "blocks"));
+        boolean legacyEntities = flag(root, "entities", true);
+        boolean legacyBlocks = flag(root, "blocks", true);
+        return new RainSettings(
+                quality,
+                flag(root, "entityWetness", legacyEntities),
+                flag(root, "entityRunoff", legacyEntities),
+                flag(root, "eaveDrips", legacyBlocks),
+                flag(root, "glassBeads", legacyBlocks),
+                flag(root, "nearbyRain", legacyBlocks),
+                flag(root, "splashes", legacyBlocks),
+                flag(root, "waterRipples", legacyBlocks),
+                flag(root, "canopies", legacyBlocks));
     }
 
-    private static boolean flag(JsonObject root, String key) {
+    private static boolean flag(JsonObject root, String key, boolean fallback) {
         JsonElement value = root.get(key);
-        if (value == null) return true;
+        if (value == null) return fallback;
         if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
             throw new IllegalArgumentException(key + " must be true or false");
         }
@@ -53,9 +123,17 @@ public record RainSettings(Quality quality, boolean entities, boolean blocks) {
         Files.createDirectories(file.getParent());
         JsonObject root = Files.exists(file)
                 ? JsonParser.parseString(Files.readString(file)).getAsJsonObject() : new JsonObject();
+        root.remove("entities");
+        root.remove("blocks");
         root.addProperty("quality", quality.id());
-        root.addProperty("entities", entities);
-        root.addProperty("blocks", blocks);
+        root.addProperty("entityWetness", entityWetness);
+        root.addProperty("entityRunoff", entityRunoff);
+        root.addProperty("eaveDrips", eaveDrips);
+        root.addProperty("glassBeads", glassBeads);
+        root.addProperty("nearbyRain", nearbyRain);
+        root.addProperty("splashes", splashes);
+        root.addProperty("waterRipples", waterRipples);
+        root.addProperty("canopies", canopies);
         Path temp = Files.createTempFile(file.getParent(), "client-", ".tmp");
         try {
             Files.writeString(temp, new GsonBuilder().setPrettyPrinting().create().toJson(root) + "\n");
