@@ -126,6 +126,7 @@ rootProject.afterEvaluate {
     }
     commonSourceSets.main.compileClasspath += sdk
     commonSourceSets.test.compileClasspath += sdk
+    commonSourceSets.test.runtimeClasspath += sdk
 }
 ext.templeResourceDirectories = resourceDirectories
 ext.templeSourceDirectories = javaDirectories + [constants]

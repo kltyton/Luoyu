@@ -1,4 +1,7 @@
 import groovy.json.JsonGenerator
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
 
 def templeRoot = file('../..')
 def shared = new Properties()
@@ -71,6 +74,54 @@ tasks.named('processResources', ProcessResources) {
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         filter { line -> line.replaceAll(/\$\{([a-z_]+)\}/) { match, key -> escaped.containsKey(key) ? escaped[key] : match } }
     }
+}
+if (!umbrellas) {
+    def builtinPackDir = layout.buildDirectory.dir('generated/temple/rain-appearance-pack')
+    def generateBuiltinPackMetadata = tasks.register('generateRainAppearancePackMetadata') {
+        def artifactFiles = plugins.hasPlugin('net.neoforged.moddev.legacyforge') || plugins.hasPlugin('net.neoforged.moddev') ?
+                files(tasks.named('createMinecraftArtifacts').flatMap { it.resourcesArtifact }) :
+                configurations.compileClasspath
+        inputs.files(artifactFiles).withPropertyName('minecraftSdk')
+        inputs.property('minecraft_version', minecraft_version.toString())
+        outputs.dir(builtinPackDir)
+        doLast {
+            def formats = []
+            artifactFiles.files.each { jar ->
+                if (jar.isFile() && jar.name.endsWith('.jar')) {
+                    new ZipFile(jar).withCloseable { zip ->
+                        def entry = zip.getEntry('version.json')
+                        if (entry != null) {
+                            def info = zip.getInputStream(entry).withCloseable { new JsonSlurper().parse(it, 'UTF-8') }
+                            if (info.id == minecraft_version.toString() && info.pack_version != null) {
+                                formats.add(info.pack_version)
+                            }
+                        }
+                    }
+                }
+            }
+            formats = formats.unique()
+            if (formats.size() != 1) {
+                throw new GradleException("Expected one Minecraft ${minecraft_version} pack_version definition, found ${formats.size()}")
+            }
+            def format = formats.first()
+            def pack = [description: [translate: 'pack.luoyu.rain_appearance']]
+            if (format.resource instanceof Number) {
+                pack.pack_format = format.resource
+            } else if (format.resource_major instanceof Number && format.resource_minor instanceof Number) {
+                pack.min_format = [format.resource_major, format.resource_minor]
+                pack.max_format = [format.resource_major, format.resource_minor]
+            } else if (format.data_major instanceof Number && format.data_minor instanceof Number) {
+                pack.min_format = [format.data_major, format.data_minor]
+                pack.max_format = [format.data_major, format.data_minor]
+            } else {
+                throw new GradleException("Unsupported Minecraft pack_version definition: ${format}")
+            }
+            def output = builtinPackDir.get().file('resourcepacks/rain_appearance/pack.mcmeta').asFile
+            output.parentFile.mkdirs()
+            output.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: pack])) + '\n', 'UTF-8')
+        }
+    }
+    tasks.named('processResources', ProcessResources) { from(generateBuiltinPackMetadata) }
 }
 tasks.named('jar', Jar) {
     manifest.attributes('Implementation-Version': project.version.toString())

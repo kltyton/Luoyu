@@ -13,6 +13,7 @@ import com.kltyton.lumenfx.gpu.pipeline.LumenUniformType;
 import com.kltyton.lumenfx.gpu.pipeline.LumenVertexFormat;
 import com.kltyton.lumenfx.gpu.texture.LumenFilterMode;
 import com.kltyton.lumenfx.gpu.texture.LumenGpuFormat;
+import com.kltyton.luoyu.client.RainClient;
 import com.kltyton.luoyu.client.wetness.EntityWetnessPhysics;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -50,10 +51,12 @@ public final class RainWaterRenderer implements AutoCloseable {
         var rain = BlockRainRegion.INSTANCE;
         var film = RainContactFilm.INSTANCE;
         var runoff = EntityRainRunoff.INSTANCE;
+        var options = RainClient.INSTANCE.settings();
+        boolean showRain = options.nearbyRain();
         int radius = rain.radius(level);
-        boolean canopied = !MovingCanopies.ACTIVE.isEmpty();
-        int capacity = film.size(level) + runoff.instanceCapacity(level) + MovingCanopies.count()
-                + (radius > 0 ? rain.drops.capacity() + rain.air.capacity() : 0);
+        boolean canopied = options.canopies() && !MovingCanopies.ACTIVE.isEmpty();
+        int capacity = film.size(level) + runoff.instanceCapacity(level) + (canopied ? MovingCanopies.count() : 0)
+                + (radius > 0 ? rain.drops.capacity() + (showRain ? rain.air.capacity() : 0) : 0);
         if (capacity == 0 && !canopied) return;
 
         var camera = context.cameraPosition();
@@ -71,13 +74,13 @@ public final class RainWaterRenderer implements AutoCloseable {
             var batch = new RainDropBatch(staging.clear(), center);
             film.write(batch);
             if (canopied) MovingCanopies.write(batch);
-            if (runoff.instanceCapacity(level) > 0) runoff.drops.emit(batch);
+            if (runoff.instanceCapacity(level) > 0) runoff.drops.emit(batch, showRain);
             airStart = staging.position() / FORMAT.getVertexSize();
-            airCount = radius > 0 ? rain.air.capacity() : 0;
+            airCount = radius > 0 && showRain ? rain.air.capacity() : 0;
             airLayers = rain.air.layers();
             if (radius > 0) {
-                rain.air.emit(batch);
-                rain.drops.emit(batch);
+                if (showRain) rain.air.emit(batch);
+                rain.drops.emit(batch, showRain);
             }
             staging.flip();
             instanceCount = staging.remaining() / FORMAT.getVertexSize();

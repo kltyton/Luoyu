@@ -107,8 +107,8 @@ final class RainDropFlight {
         windX = windZ = 0.0;
     }
 
-    void beginTick(ClientLevel level, Entity context, int splashCount, Vec3 eye) {
-        spray.beginTick(splashCount);
+    void beginTick(ClientLevel level, Entity context, int splashCount, boolean solidSplashes, boolean waterRipples, Vec3 eye) {
+        spray.beginTick(splashCount, solidSplashes, waterRipples);
         attached.clear();
         // ArrayList compacts each survivor once, preserving collision and splash order.
         falling.removeIf(drop -> !drop.advance(level, context, spray, this, eye));
@@ -117,7 +117,8 @@ final class RainDropFlight {
     /** Emit only in rain-exposed columns and reserve capacity for slower roof drops. */
     void rain(ClientLevel level, Vec3 eye, float supply, float dropsPerSecond,
               List<BlockRainRegion.Target> targets, List<BlockRainRegion.Target> overhangs,
-              List<BlockRainRegion.Target> windows, int range) {
+              List<BlockRainRegion.Target> windows, int range,
+              boolean canopies, boolean eaveDrips, boolean glassBeads, boolean nearbyRain, boolean impacts) {
         if (supply <= 0 || dropsPerSecond <= 0) return;
         var random = ThreadLocalRandom.current();
         // Only defer already funded drops. The reserve is bounded and
@@ -144,7 +145,7 @@ final class RainDropFlight {
         windZ += (gustZ - windZ) * 0.10;
         long tick = level.getGameTime();
         for (int i = 0; i < requested && falling.size() < MAX_FALLING - 24; i++) {
-            if (!MovingCanopies.ACTIVE.isEmpty() && random.nextFloat() < 0.22f) {
+            if (canopies && !MovingCanopies.ACTIVE.isEmpty() && random.nextFloat() < 0.22f) {
                 int pick = random.nextInt(MovingCanopies.ACTIVE.size());
                 boolean emitted = false;
                 for (var c : MovingCanopies.ACTIVE.values()) {
@@ -162,7 +163,7 @@ final class RainDropFlight {
             // own endpoint. A sampled face never receives water from the emitter.
             // A thin pane has almost no top area. Sample a wind-driven trajectory towards
             // its exposed side, still requiring open sky and the ordinary first-hit ray test.
-            if (!windows.isEmpty() && random.nextFloat() < 0.37f) {
+            if (glassBeads && !windows.isEmpty() && random.nextFloat() < 0.37f) {
                 var window = windows.get((int) (random.nextDouble() * random.nextDouble() * windows.size()));
                 Vec3 landing = window.aim(random, windX, windZ);
                 var box = window.box();
@@ -176,12 +177,12 @@ final class RainDropFlight {
                         && incoming(level, landing, size, random.nextDouble(3.9, 6.3),
                         windX*(1-Math.abs(nx))-nx*gust, windZ*(1-Math.abs(nz))-nz*gust)) continue;
             }
-            if (!targets.isEmpty() && (packet > 0 || random.nextFloat() < 0.79f)) {
+            if ((eaveDrips || impacts) && !targets.isEmpty() && (packet > 0 || random.nextFloat() < 0.79f)) {
                 if (packet == 0) {
                     double rank = random.nextDouble();
                     // Resolve exposed, thin silhouettes with a larger share of the same rain budget.
                     // This only chooses trajectories. Roofs, obstacles and entities still intercept them.
-                    boolean edge = !overhangs.isEmpty() && random.nextDouble() < 0.57 + 0.25 * supply;
+                    boolean edge = eaveDrips && !overhangs.isEmpty() && random.nextDouble() < 0.57 + 0.25 * supply;
                     var candidates = edge ? overhangs : targets;
                     // Short-lived patches of heavier rain travel between neighbouring overhangs.
                     // A diffuse fraction still feeds the rest of the exposed area.
@@ -218,6 +219,7 @@ final class RainDropFlight {
                     if (incoming(level, target, size, random.nextDouble(1.85, 3.65), windX, windZ)) continue;
                 } else packet = 0;
             }
+            if (!nearbyRain) continue;
             Vec3 point;
             float radius;
             if (tick >= showerTick && tick - showerTick < 3 && showerOrigin.distanceToSqr(eye) < 42.0) {
@@ -318,7 +320,7 @@ final class RainDropFlight {
         return attached.size() + falling.size() + spray.capacity();
     }
 
-    void emit(RainDropBatch batch) {
+    void emit(RainDropBatch batch, boolean renderRain) {
         for (Bead bead : attached) {
             batch.segment(bead.previous, bead.point, bead.fullRadius,
                     bead.previousVolume / bead.capacity, 7, bead.volume / bead.capacity, 1);
@@ -331,6 +333,7 @@ final class RainDropFlight {
                         drop.leading, drop.vx, drop.point.y - drop.nozzle.y, drop.vz);
                 continue;
             }
+            if (drop.rain && !renderRain) continue;
             batch.segment(drop.previous, drop.point, drop.radius, (float) drop.vy,
                     drop.rain ? 9 : 17, drop.age - 1, drop.hit ? drop.hitTime : 2.0f);
         }

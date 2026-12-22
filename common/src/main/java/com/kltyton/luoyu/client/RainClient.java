@@ -74,8 +74,10 @@ public final class RainClient implements WorldSurfaceOverlay {
         file = directory.resolve("luoyu/client.json");
         try {
             settings = RainSettings.read(file);
-            LOG.info("Luoyu ready: quality={}, entities={}, blocks={}", settings.quality().id(),
-                    settings.entities(), settings.blocks());
+            LOG.info("Luoyu ready: quality={}, entityWetness={}, entityRunoff={}, eaveDrips={}, glassBeads={}, nearbyRain={}, splashes={}, waterRipples={}, canopies={}",
+                    settings.quality().id(), settings.entityWetness(), settings.entityRunoff(),
+                    settings.eaveDrips(), settings.glassBeads(), settings.nearbyRain(),
+                    settings.splashes(), settings.waterRipples(), settings.canopies());
         } catch (IOException | RuntimeException error) {
             LOG.warn("Keeping previous Luoyu settings. Cannot load {}", file, error);
         }
@@ -98,7 +100,7 @@ public final class RainClient implements WorldSurfaceOverlay {
     }
 
     @Override
-    public boolean includeUnprofiledEntities() { return settings.entities(); }
+    public boolean includeUnprofiledEntities() { return settings.entityWetness(); }
 
     @Override
     public void onClientTick(Minecraft client, boolean entitySurfacesEnabled) {
@@ -114,26 +116,34 @@ public final class RainClient implements WorldSurfaceOverlay {
         float blockDensity = blocksEnabled ? Mth.clamp(quality.nearbyDrops * (0.46f + 0.54f * supply), 0.0f, 240.0f) : 0.0f;
         int splashCount = Mth.clamp(quality.splashCount, 0, 6);
 
-        MovingCanopies.begin();
-        for (CanopySource source : canopySources) {
-            source.collectCanopies(MovingCanopies::submit);
+        if (options.canopies()) {
+            MovingCanopies.begin();
+            for (CanopySource source : canopySources) {
+                source.collectCanopies(MovingCanopies::submit);
+            }
+            MovingCanopies.finish(blockRadius > 0);
+        } else {
+            MovingCanopies.clear();
         }
-        MovingCanopies.finish(blockRadius > 0);
 
-        boolean entitiesActive = options.entities() && !EntitySurfaceOverlays.isPolicyForcedOff()
+        boolean entitiesActive = options.entityWetness() && !EntitySurfaceOverlays.isPolicyForcedOff()
                 && (EntitySurfaceOverlays.hasAnyProfiles() || EntitySurfaceOverlays.hasStateProviders());
+        boolean garments = entitiesActive && entitySurfacesEnabled && options.entityRunoff();
         if (entitiesActive) {
-            EntityWetnessTracker.tick(client, supply, entitySurfacesEnabled);
+            EntityWetnessTracker.tick(client, supply, garments);
         } else {
             EntityWetnessTracker.clear();
         }
 
-        boolean garments = entitiesActive && entitySurfacesEnabled;
-        RainContactFilm.INSTANCE.beginTick(level, blockRadius > 0 && level.dimensionType().hasSkyLight(),
+        boolean hasSky = level.dimensionType().hasSkyLight();
+        RainContactFilm.INSTANCE.beginTick(level,
+                blockRadius > 0 && hasSky && options.eaveDrips(),
+                blockRadius > 0 && hasSky && options.glassBeads(),
                 garments, LumenMcCompat.mainCameraPosition());
-        EntityRainRunoff.INSTANCE.tick(level, garments, options.entities() ? splashCount : 0);
+        EntityRainRunoff.INSTANCE.tick(level, garments, garments ? splashCount : 0,
+                options.splashes(), options.waterRipples());
         BlockRainRegion.INSTANCE.tick(level, blocksEnabled ? supply : 0.0f, blockRadius, blockDensity,
-                blocksEnabled ? splashCount : 0);
+                blocksEnabled ? splashCount : 0, options);
     }
 
     @Override

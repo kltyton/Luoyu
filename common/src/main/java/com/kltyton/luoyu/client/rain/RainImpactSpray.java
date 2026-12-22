@@ -12,19 +12,25 @@ final class RainImpactSpray {
     private static final float DT = EntityWetnessPhysics.DT_SECONDS;
     private final ArrayList<Crown> crowns = new ArrayList<>();
     private int limit;
+    private boolean solidSplashes = true;
+    private boolean waterRipples = true;
 
     void clear() { crowns.clear(); }
 
-    void beginTick(int splashCount) {
+    void beginTick(int splashCount, boolean solidSplashes, boolean waterRipples) {
         limit = splashCount;
+        this.solidSplashes = solidSplashes;
+        this.waterRipples = waterRipples;
         for (int i = crowns.size() - 1; i >= 0; --i) {
             Crown crown = crowns.get(i);
-            if ((++crown.age - crown.delay) * DT >= crown.lifetime) crowns.remove(i);
+            if ((crown.water ? !waterRipples : !solidSplashes) || (++crown.age - crown.delay) * DT >= crown.lifetime) {
+                crowns.remove(i);
+            }
         }
     }
 
     void impact(Vec3 point, float radius, float speed, boolean water, float delay) {
-        if (limit == 0 || crowns.size() >= MAX_CROWNS || speed < 0.7f) return;
+        if (limit == 0 || (water ? !waterRipples : !solidSplashes) || crowns.size() >= MAX_CROWNS || speed < 0.7f) return;
         // A large, slower eave drop displaces more water than a fine streak.
         float size = Mth.clamp((radius - 0.0018f) * 150.0f, 0.0f, 1.0f);
         float energy = Mth.clamp(speed * (0.084f + 0.068f * size), 0.0f, 1.0f);
